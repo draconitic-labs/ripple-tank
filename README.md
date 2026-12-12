@@ -1,24 +1,27 @@
 # Ripple Tank
 
-A gravity–capillary wave workspace from Draconitic Labs. A shared Rust engine powers a native Qt desktop, a worker-based WebAssembly browser app and a standalone command-line program.
+Draw a barrier with two openings and watch the waves interfere. Move a probe to measure the surface height, change the depth on one side, or save the tank and resume the experiment later.
 
-Draw obstacles and depth changes, create coherent sources, change gravity/tension/drag and boundaries, measure a surface probe, and save complete reproducible experiments. The engine uses a conservative staggered mesh and velocity Verlet in physical units. [Numerics](docs/NUMERICS.md) explains the equations, tests and interpretation.
+[Open the browser app](https://draconitic.com/labs/ripple-tank) · [Browse releases](https://github.com/draconitic-labs/ripple-tank/releases)
 
-[Browser instrument](https://draconitic.com/labs/ripple-tank) · [Versioned downloads](https://github.com/draconitic-labs/ripple-tank/releases)
+One Rust engine models gravity and surface tension in the Qt app, browser and CLI. Adjust drag, boundaries and coherent sources in physical units. [Numerics](docs/NUMERICS.md) explains the staggered mesh, velocity Verlet integration and what the measurements mean.
 
 ## Downloads
 
-The [v0.1.1 release](https://github.com/draconitic-labs/ripple-tank/releases/tag/v0.1.1) has these files:
+Choose a file from [v0.1.1](https://github.com/draconitic-labs/ripple-tank/releases/tag/v0.1.1).
 
-- `ripple-tank-0.1.1-fedora44-x86_64-desktop.tar.gz`: the native Qt desktop app with its bundled runtime, the `ripple` CLI, the installer and the licence texts.
-- `ripple-tank-0.1.1-fedora44-x86_64-cli.tar.gz`: the `ripple` command-line program.
-- `ripple-tank-0.1.1-web.zip`: the browser app in `web/`.
-- `ripple-tank-0.1.1-source.zip`: the tracked source at the release commit.
-- `SHA256SUMS`: checksums of the four archives. Check the ones you downloaded with `sha256sum -c --ignore-missing SHA256SUMS`.
+| To use | Download |
+| --- | --- |
+| Fedora 44 x86_64 desktop, CLI and optional installer | `ripple-tank-0.1.1-fedora44-x86_64-desktop.tar.gz` |
+| Just the Fedora 44 x86_64 CLI | `ripple-tank-0.1.1-fedora44-x86_64-cli.tar.gz` |
+| Browser app on your own machine | `ripple-tank-0.1.1-web.zip` |
+| Source at the release commit | `ripple-tank-0.1.1-source.zip` |
+
+Download `SHA256SUMS` into the same directory. Run `sha256sum -c --ignore-missing SHA256SUMS` and check that each archive you downloaded reports `OK`.
 
 ## Fedora desktop
 
-Extract the Fedora 44 x86_64 desktop archive and run the app from the extracted folder:
+The archive includes Python, Qt, the Rust library and their licences. Run the app directly.
 
 ```sh
 tar -xzf ripple-tank-0.1.1-fedora44-x86_64-desktop.tar.gz
@@ -26,15 +29,25 @@ cd ripple-tank-0.1.1-fedora44-x86_64-desktop
 ./ripple-tank/ripple-tank
 ```
 
-The archive contains its Python/Qt runtime and Rust library; Python installation is not needed. It uses native Qt widgets, not an embedded web page. Tested platform and measurements are in [VERIFICATION.md](VERIFICATION.md). Other operating systems are not claimed as tested.
+Run `python3 install.py` to install under `~/.local/opt/flintglade-ripple` and add a menu entry. `python3 install.py --uninstall` removes both, keeps your experiments and modified files, and reports any remaining directory.
 
-The optional `python3 install.py`, run from the extracted folder, installs into `~/.local/opt/flintglade-ripple` and adds an application-menu entry. `python3 install.py --uninstall` removes that installation and menu entry; user-added experiments and modified files are retained; the installer reports whether their directory remains. `--prefix` and `--applications-dir` support an isolated installation. Spaces are supported; paths containing desktop Exec-sensitive characters (percent, double quotes, backslashes, dollar signs or backticks) are rejected before installation.
+Use `--prefix` and `--applications-dir` to choose separate install locations. Spaces work. The installer rejects percent signs, double quotes, backslashes, dollar signs and backticks because they have special meanings in desktop launch commands.
 
-The browser version runs locally after serving `web/` over HTTP. From the extracted `ripple-tank-0.1.1-web.zip`, for example: `python3 -m http.server --bind 127.0.0.1 --directory web 8080`, then open `http://127.0.0.1:8080/`. The numerical engine runs locally in your browser. Open/save and CSV operations do not upload experiments.
+See [VERIFICATION.md](VERIFICATION.md) for the tested platform and measurements. Other operating systems remain unverified.
+
+## Run the browser app locally
+
+Extract the web ZIP. From the directory containing `web/`, start a local server.
+
+```sh
+python3 -m http.server --bind 127.0.0.1 --directory web 8080
+```
+
+Open [localhost on port 8080](http://127.0.0.1:8080/). The simulation runs in a WebAssembly worker. Opening, saving and exporting CSV files all stay on your machine.
 
 ## Standalone CLI
 
-`ripple-tank-0.1.1-fedora44-x86_64-cli.tar.gz` extracts to `ripple-tank-0.1.1-fedora44-x86_64-cli/`, which contains `ripple` and documentation. The desktop archive carries the same `ripple`. Examples, run from that folder:
+Run these commands in `ripple-tank-0.1.1-fedora44-x86_64-cli/` or the extracted desktop directory. Choose unused filenames. `ripple` refuses to overwrite files.
 
 ```sh
 ./ripple new double-slit initial.ripple.json
@@ -43,17 +56,28 @@ The browser version runs locally after serving `web/` over HTTP. From the extrac
 ./ripple bench 200 120 2000
 ```
 
-Outputs refuse to overwrite existing files. `new` optionally accepts a config JSON file as its last argument. `ripple serve` reads one JSON command per line and emits one response per line for agent and batch integration; see [the interface contract](docs/IMPLEMENTATION-CONTRACT.md). Full states contain units/model parameters, velocities, geometry, sources, intensity, time and step count. Source files and all imported arrays are bounded and validated before replacing the active tank.
+Check `inspect` for 2,000 steps. The new state is in `evolved.ripple.json` and the field in `field.csv`. `bench` measures performance separately.
+
+You can pass a JSON configuration file as the last argument to `new`. For batch runs, `ripple serve` reads one JSON command per line and writes one response per line. See the [interface contract](docs/IMPLEMENTATION-CONTRACT.md).
+
+A saved state includes units, model parameters, velocities, geometry, sources, intensity, time and step count. Ripple Tank checks file sizes and validates imported arrays before replacing the active tank.
 
 ## Build from source
 
-Rust1.96.1, Node22 and Python3/PySide6 are the development baseline; Cargo.lock pins Rust dependencies. Native builds require no Qt development toolchain because the frontend loads the Rust shared library through ctypes.
+Use Rust 1.96.1, Node 22 and Python 3 with your distribution’s PySide6 or `PySide6==6.11.1`. Python loads the Rust library through `ctypes`, so you can build without Qt development tools.
+
+Run these commands from the repository root. The CLI builds as `target/release/flintglade-ripple`. Close the desktop window to return to the terminal.
 
 ```sh
 cargo build --release --locked
 cargo test --release --locked
 cargo clippy --all-targets --locked -- -D warnings
 python3 desktop/ripple.py
+```
+
+### Build the browser app and check both interfaces
+
+```sh
 rustup target add wasm32-unknown-unknown
 cargo build --release --locked --lib --target wasm32-unknown-unknown
 cp target/wasm32-unknown-unknown/release/flintglade_ripple.wasm web/ripple.wasm
@@ -63,11 +87,11 @@ python3 scripts/verify-import-controls.py
 python3 -m http.server --bind 127.0.0.1 --directory web 8080
 ```
 
-For the Python frontend, install a distribution-provided PySide6 or PySide6==6.11.1 in your own environment. To bundle the desktop, use PyInstaller6.22.3 with `--onedir --add-binary target/release/libflintglade_ripple.so:. desktop/ripple.py`; the release script supplies the exact build procedure, license files and inventory. The dynamic Qt libraries and Rust library can be replaced/rebuilt independently. No background services are needed.
+Edit `web/workspace.html`. The build script refreshes the standalone wrapper. Its `--site-path /path/to/isolated/site-checkout` option copies just that wrapper and the Ripple Tank assets. Deployment and the site's Content Security Policy require separate review.
 
-Project code is MIT licensed. Bundled runtimes retain their respective licenses; see [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
+### Package the Fedora desktop app
 
-To assemble the Fedora desktop package using the recorded build environment:
+Start with a clean, reviewed checkout and Fedora's PySide6 and Qt packages.
 
 ```sh
 python3 -m venv --system-site-packages .packaging
@@ -76,6 +100,10 @@ python3 scripts/build.py --desktop
 .packaging/bin/python scripts/package.py
 ```
 
-Packaging requires a clean reviewed Git checkout and distribution-provided PySide6/Qt. It records collected RPM versions, source RPM locations, license texts, Rust dependency checksums and binary hashes. Build provenance is recorded; byte-for-byte reproducibility across different Fedora toolchains is not claimed.
+The packaging scripts use PyInstaller 6.22.3 with `--onedir --add-binary target/release/libflintglade_ripple.so:. desktop/ripple.py`. You can replace the dynamic Qt libraries and the Rust library independently.
 
-`web/workspace.html` is the single workspace fragment. The build script refreshes the standalone wrapper; `--site-path /path/to/isolated/site-checkout` also synchronizes only the Ripple Tank wrapper/assets in that checkout. Deployment and response CSP configuration remain separate reviewed operations.
+The package records RPM versions, source RPM locations, licence texts, Rust dependency checksums and binary hashes. Builds with different Fedora toolchains can produce different bytes.
+
+## Licence
+
+Ripple Tank uses the MIT licence. The bundled runtimes keep their own licences. See [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
