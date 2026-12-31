@@ -1,6 +1,10 @@
-# Verification — Ripple Tank 0.1.1
+# Verification — Ripple Tank 0.1.2
 
 The numerical engine, native Qt interface, CLI and worker-based browser implementation share a tested Rust core. The measurements below were made on the Fedora target machine using synthetic experiments.
+
+## 0.1.2 rebuild
+
+Since 0.1.1, `serde_json` moved to 1.0.157 for three RustSec advisories, and the build no longer writes the builder's folder names or account name into the programs and archives. The numerical engine and both interfaces are unchanged. The archives were built on Fedora 44 x86_64, Linux 7.3.11, with Rust 1.96.1, Python 3.14.11, PySide6 6.11.3 (Fedora RPM) and PyInstaller 6.22.3. Before packaging, the 12 Rust tests, strict Clippy and formatting checks passed; native/WebAssembly parity passed on 11 commands and 5 fields with maximum absolute difference 9.54e-18; the 19 Qt workflow checks and 6 import/probe/layout regression cases passed offscreen.
 
 ## 0.1.1 rebuild
 

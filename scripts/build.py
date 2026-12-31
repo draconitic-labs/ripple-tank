@@ -14,8 +14,12 @@ parser.add_argument("--desktop",action="store_true")
 parser.add_argument("--site-path",type=Path,help="Optional isolated website source checkout (publisher/labs) to synchronize")
 args=parser.parse_args()
 version=tomllib.loads((root/"Cargo.toml").read_text())["package"]["version"]
+# Rust writes source paths into its binaries. Shorten them, so they don't name the builder's folders.
+cargo_home=Path(os.environ.get("CARGO_HOME",Path.home()/".cargo"))
+flags=[f"--remap-path-prefix={cargo_home}=/cargo",f"--remap-path-prefix={root}=/ripple-tank"]
+rust_env={**os.environ,"CARGO_ENCODED_RUSTFLAGS":"\x1f".join(flags)}
 for extra in [[],["--lib","--target","wasm32-unknown-unknown"]]:
-    subprocess.run(["cargo","build","--release","--locked","-j","2",*extra],cwd=root,check=True)
+    subprocess.run(["cargo","build","--release","--locked","-j","2",*extra],cwd=root,env=rust_env,check=True)
 shutil.copy2(root/"target/wasm32-unknown-unknown/release/flintglade_ripple.wasm",root/"web/ripple.wasm")
 (root/"web/ripple.wasm").chmod(0o644)
 # One workspace fragment supplies the standalone wrapper and the Labs wrapper.

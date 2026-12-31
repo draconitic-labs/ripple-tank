@@ -114,13 +114,20 @@ for name in ["ripple","README.md","LICENSE","VERIFICATION.md","THIRD-PARTY-NOTIC
 shutil.copytree(root/"docs",cli/"docs")
 shutil.copytree(licenses/"rust",cli/"licenses/rust")
 (cli/"COMPONENTS.json").write_text(json.dumps(dict(rust=rust),indent=2)+"\n")
+def no_owner(entry):
+    entry.uid=entry.gid=0
+    entry.uname=entry.gname=""
+    return entry
+builder_paths=[str(Path.home()).encode(),str(root).encode()]
+for p in [root/"web/ripple.wasm",*stage.rglob("*")]:
+    if p.is_file() and any(path in p.read_bytes() for path in builder_paths): raise SystemExit(f"{p} names the builder's folders; build with scripts/build.py")
 for bundle in [desktop,cli]:
     sums=[]
     for p in sorted(bundle.rglob("*")):
         if p.is_symlink() and not p.resolve().is_relative_to(bundle.resolve()): raise ValueError("External archive symlink")
         if p.is_file(): sums.append(hashlib.sha256(p.read_bytes()).hexdigest()+"  "+str(p.relative_to(bundle)))
     (bundle/"SHA256SUMS").write_text("\n".join(sums)+"\n")
-    with tarfile.open(out/(bundle.name+".tar.gz"),"w:gz") as archive: archive.add(bundle,arcname=bundle.name)
+    with tarfile.open(out/(bundle.name+".tar.gz"),"w:gz") as archive: archive.add(bundle,arcname=bundle.name,filter=no_owner)
 with zipfile.ZipFile(out/(base+"-web.zip"),"w",zipfile.ZIP_DEFLATED) as archive:
     for p in sorted((root/"web").iterdir()):
         if p.is_file() and p.name!="workspace.html":archive.write(p,"web/"+p.name)
