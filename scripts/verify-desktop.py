@@ -22,6 +22,23 @@ def check(name, condition):
     checks.append(name)
 
 check("initial physical grid", w.engine.last["config"]["nx"] == 200)
+def cut_off(box):
+    edit = box.lineEdit()
+    room = edit.width() - edit.textMargins().left() - edit.textMargins().right()
+    return edit.text() if room < edit.fontMetrics().horizontalAdvance(edit.text()) else ""
+def shown_numbers():
+    tabs, seen = w.findChild(ripple.W.QTabWidget), 0
+    for i in range(tabs.count()):
+        tabs.setCurrentIndex(i)
+        app.processEvents()
+        boxes = [b for b in w.findChildren(ripple.W.QAbstractSpinBox) if b.isVisible()]
+        seen += len(boxes)
+        if any(map(cut_off, boxes)):
+            return False
+    tabs.setCurrentIndex(0)
+    app.processEvents()
+    return seen > tabs.count()
+check("numbers are readable in their boxes", shown_numbers())
 w.scenario.setCurrentText("Pulse")
 check("preset injects real wave", w.engine.last["diagnostics"]["max_height_m"] > 0.00029)
 QTest.mouseClick(w.play, ripple.QtCore.Qt.MouseButton.LeftButton)
@@ -87,6 +104,7 @@ with tempfile.TemporaryDirectory(prefix="ripple-qt-") as temp:
     check("bad file has visible error", "missing field" in w.message.text().lower())
 w.resize(960,680)
 app.processEvents()
+check("numbers stay readable in a narrow window", shown_numbers())
 check("narrow desktop keeps canvas positive", w.field.width()>300 and w.field.height()>200)
 dest=Path(os.environ.get("RIPPLE_VERIFY_DIR", "/tmp"))
 dest.mkdir(parents=True,exist_ok=True)

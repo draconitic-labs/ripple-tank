@@ -8,14 +8,14 @@ One Rust engine models gravity and surface tension in the Qt app, browser and CL
 
 ## Downloads
 
-Choose a file from [v0.1.2](https://github.com/draconitic-labs/ripple-tank/releases/tag/v0.1.2).
+Choose a file from [v0.1.3](https://github.com/draconitic-labs/ripple-tank/releases/tag/v0.1.3).
 
 | To use | Download |
 | --- | --- |
-| Fedora 44 x86_64 desktop, CLI and optional installer | `ripple-tank-0.1.2-fedora44-x86_64-desktop.tar.gz` |
-| Just the Fedora 44 x86_64 CLI | `ripple-tank-0.1.2-fedora44-x86_64-cli.tar.gz` |
-| Browser app on your own machine | `ripple-tank-0.1.2-web.zip` |
-| Source at the release commit | `ripple-tank-0.1.2-source.zip` |
+| Fedora 44 x86_64 desktop, CLI and optional installer | `ripple-tank-0.1.3-fedora44-x86_64-desktop.tar.gz` |
+| Just the Fedora 44 x86_64 CLI | `ripple-tank-0.1.3-fedora44-x86_64-cli.tar.gz` |
+| Browser app on your own machine | `ripple-tank-0.1.3-web.zip` |
+| Source at the release commit | `ripple-tank-0.1.3-source.zip` |
 
 Download `SHA256SUMS` into the same directory. Run `sha256sum -c --ignore-missing SHA256SUMS` and check that each archive you downloaded reports `OK`.
 
@@ -24,8 +24,8 @@ Download `SHA256SUMS` into the same directory. Run `sha256sum -c --ignore-missin
 The archive includes Python, Qt, the Rust library and their licences. Run the app directly.
 
 ```sh
-tar -xzf ripple-tank-0.1.2-fedora44-x86_64-desktop.tar.gz
-cd ripple-tank-0.1.2-fedora44-x86_64-desktop
+tar -xzf ripple-tank-0.1.3-fedora44-x86_64-desktop.tar.gz
+cd ripple-tank-0.1.3-fedora44-x86_64-desktop
 ./ripple-tank/ripple-tank
 ```
 
@@ -47,7 +47,7 @@ Open [localhost on port 8080](http://127.0.0.1:8080/). The simulation runs in a 
 
 ## Standalone CLI
 
-Run these commands in `ripple-tank-0.1.2-fedora44-x86_64-cli/` or the extracted desktop directory. Choose unused filenames. `ripple` refuses to overwrite files.
+Run these commands in `ripple-tank-0.1.3-fedora44-x86_64-cli/` or the extracted desktop directory. Choose unused filenames. `ripple` refuses to overwrite files.
 
 ```sh
 ./ripple new double-slit initial.ripple.json
