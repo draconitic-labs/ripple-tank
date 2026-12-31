@@ -98,6 +98,12 @@ def colormap(view, t):
     return (16 + 232 * v, 21 + 152 * v, 27 + 71 * v) if v >= 0 else (16 - 80 * v, 21 - 181 * v, 27 - 223 * v)
 
 
+def number_box(box):
+    """Room for the digits, set on the text itself: Qt 6.11.3 gives a styled box without buttons a text area one pixel wide."""
+    box.lineEdit().setTextMargins(8, 0, 8, 0)
+    box.setAlignment(QtCore.Qt.AlignmentFlag.AlignRight | QtCore.Qt.AlignmentFlag.AlignVCenter)
+
+
 def tabular(widget):
     widget.setFont(tabular_font(widget.font()))
     return widget
@@ -223,8 +229,7 @@ class Spin(W.QDoubleSpinBox):
         self.setSingleStep(step)
         self.setDecimals(decimals)
         self.setKeyboardTracking(False)
-        self.setButtonSymbols(W.QAbstractSpinBox.ButtonSymbols.NoButtons)
-        self.setAlignment(QtCore.Qt.AlignmentFlag.AlignRight | QtCore.Qt.AlignmentFlag.AlignVCenter)
+        number_box(self)
         self.setFocusPolicy(QtCore.Qt.FocusPolicy.StrongFocus)
         self.setMinimumWidth(84)
         tabular(self)
@@ -710,8 +715,7 @@ class Window(W.QMainWindow):
         self.pace = W.QSpinBox()
         self.pace.setRange(1, 32)
         self.pace.setValue(8)
-        self.pace.setButtonSymbols(W.QAbstractSpinBox.ButtonSymbols.NoButtons)
-        self.pace.setAlignment(QtCore.Qt.AlignmentFlag.AlignRight | QtCore.Qt.AlignmentFlag.AlignVCenter)
+        number_box(self.pace)
         self.pace.setAccessibleName("Pace, steps per frame")
         self.pace.setMinimumWidth(44)
         for widget in [self.play, step, self.scenario, reset, clear]:
@@ -1355,7 +1359,8 @@ QPushButton:disabled, QAbstractSpinBox:disabled, QCheckBox:disabled {{ color: {C
 QPushButton#primary {{ background: {C['accent']}; color: {C['ink']}; border-color: {C['accent']}; font-weight: 600; min-width: 72px; }}
 QPushButton#primary:focus {{ border: 2px solid {C['text']}; }}
 QPushButton#quiet {{ background: transparent; color: {C['secondary']}; }}
-QAbstractSpinBox {{ padding: 5px 8px; selection-background-color: #3a4a5a; }}
+QAbstractSpinBox {{ padding: 5px 0; selection-background-color: #3a4a5a; }}
+QAbstractSpinBox::up-button, QAbstractSpinBox::down-button {{ width: 0; height: 0; border: 0; }}
 QComboBox QAbstractItemView {{ background: {C['raised']}; border: 1px solid {C['strong']}; selection-background-color: #34404c; outline: 0; }}
 QToolButton#tool {{ color: {C['secondary']}; background: transparent; border: 1px solid transparent; border-radius: 6px; padding: 6px 2px 4px; min-width: 58px; font-size: 12px; }}
 QToolButton#tool:hover {{ color: {C['text']}; background: rgba(255,255,255,10); }}

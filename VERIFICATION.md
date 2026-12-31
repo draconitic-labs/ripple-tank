@@ -1,6 +1,10 @@
-# Verification — Ripple Tank 0.1.2
+# Verification — Ripple Tank 0.1.3
 
 The numerical engine, native Qt interface, CLI and worker-based browser implementation share a tested Rust core. The measurements below were made on the Fedora target machine using synthetic experiments.
+
+## 0.1.3
+
+Qt 6.11.3 gives a styled number box without buttons a text area one pixel wide, so in the 0.1.2 desktop app the pace, brush radius, coordinates and other number boxes looked empty. They kept their values and could be typed in. The boxes now keep hidden buttons and set the space around the digits on the text itself. A new workflow check measures every number box on all three tabs, at full size and in the smallest window; it fails on 0.1.2 and passes here. The numerical engine, the command line and the browser app are unchanged. Same machine and tools as 0.1.2 below: 12 Rust tests, strict Clippy, formatting, native/WebAssembly parity (9.54e-18), 21 Qt workflow checks and 6 regression cases passed.
 
 ## 0.1.2 rebuild
 
